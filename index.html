@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zozkide — systems developer</title>
+<meta name="description" content="zozkide — developer from France specializing in C++ and Rust.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #14171c;
+    --bg-raise:  #1b1f26;
+    --line:      #2a2f38;
+    --text:      #e7e5df;
+    --text-dim:  #9198a3;
+    --rust:      #c9622d;
+    --rust-dim:  #7a3f1e;
+    --steel:     #6f93ad;
+    --green:     #7fae6f;
+    --radius:    3px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{ color:var(--rust); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--rust);
+    outline-offset:3px;
+  }
+
+  ::selection{ background:var(--rust-dim); color:var(--text); }
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- HERO / TERMINAL ---------- */
+
+  header.hero{
+    padding:96px 0 64px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .term{
+    background:var(--bg-raise);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 24px 60px -24px rgba(0,0,0,0.6);
+  }
+
+  .term-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    background:#171b21;
+  }
+
+  .dot{ width:10px; height:10px; border-radius:50%; background:#3a3f48; }
+
+  .term-title{
+    margin-left:8px;
+    font-size:12px;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .term-body{
+    padding:28px 24px 32px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+  }
+
+  .prompt{ color:var(--green); }
+  .path{ color:var(--steel); }
+  .out-key{ color:var(--text-dim); }
+  .out-val{ color:var(--text); }
+  .accent{ color:var(--rust); font-weight:700; }
+
+  .term-line{ white-space:pre-wrap; margin:0 0 4px; }
+
+  .cursor{
+    display:inline-block;
+    width:9px; height:17px;
+    background:var(--rust);
+    margin-left:4px;
+    vertical-align:-3px;
+    animation:blink 1.05s step-end infinite;
+  }
+
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .tagline{
+    margin:28px 0 0;
+    font-size:15px;
+    color:var(--text-dim);
+    max-width:56ch;
+  }
+
+  /* ---------- SECTION SCAFFOLDING ---------- */
+
+  section{ padding:56px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+
+  .sec-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:28px;
+  }
+
+  .sec-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--rust);
+    letter-spacing:0.06em;
+  }
+
+  h2{
+    font-family:'JetBrains Mono', monospace;
+    font-size:20px;
+    font-weight:700;
+    margin:0;
+    color:var(--text);
+  }
+
+  /* ---------- STACK / REGISTERS (skills) ---------- */
+
+  .stack{
+    display:flex;
+    flex-direction:column;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+
+  .frame{
+    display:grid;
+    grid-template-columns:120px 1fr auto;
+    gap:16px;
+    align-items:center;
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-raise);
+  }
+  .frame:last-child{ border-bottom:none; }
+
+  .addr{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+
+  .reg-name{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:15px;
+  }
+
+  .reg-desc{
+    font-size:13px;
+    color:var(--text-dim);
+    display:block;
+    margin-top:2px;
+    font-family:'Inter', sans-serif;
+  }
+
+  .bar-track{
+    width:120px;
+    height:6px;
+    background:#0f1216;
+    border-radius:4px;
+    overflow:hidden;
+    justify-self:end;
+  }
+  .bar-fill{ height:100%; background:var(--rust); border-radius:4px; }
+
+  /* ---------- ABOUT ---------- */
+
+  .about-grid{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:10px 20px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+  }
+  .about-grid dt{ color:var(--text-dim); }
+  .about-grid dd{ margin:0; color:var(--text); }
+
+  /* ---------- PROJECTS ---------- */
+
+  .projects{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  .card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    background:var(--bg-raise);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{ border-color:var(--rust-dim); transform:translateY(-2px); }
+
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+  }
+
+  .card h3{
+    margin:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:15px;
+  }
+
+  .lang-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+  }
+
+  .card p{
+    margin:0;
+    font-size:13.5px;
+    color:var(--text-dim);
+  }
+
+  .card.placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    border-style:dashed;
+  }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+
+  footer{ padding:48px 0 72px; }
+
+  .contact-row{
+    display:flex;
+    gap:28px;
+    flex-wrap:wrap;
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+  }
+
+  .foot-note{
+    margin-top:40px;
+    font-size:12px;
+    color:var(--text-dim);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  @media (max-width:640px){
+    header.hero{ padding:64px 0 40px; }
+    .term-body{ font-size:13px; padding:22px 16px 26px; }
+    .frame{ grid-template-columns:1fr; gap:6px; }
+    .bar-track{ justify-self:start; }
+    .addr{ display:none; }
+    .projects{ grid-template-columns:1fr; }
+    .about-grid{ grid-template-columns:1fr; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .cursor{ animation:none; opacity:1; }
+    html{ scroll-behavior:auto; }
+    .card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="term-title">zozkide@dev — zsh</span>
+      </div>
+      <div class="term-body">
+        <p class="term-line"><span class="prompt">➜</span> <span class="path">~</span> whoami</p>
+        <p class="term-line"><span class="out-val">zozkide</span></p>
+        <p class="term-line"><span class="prompt">➜</span> <span class="path">~</span> cat profile.txt</p>
+        <p class="term-line"><span class="out-key">location</span>  <span class="out-val">France 🇫🇷</span></p>
+        <p class="term-line"><span class="out-key">experience</span> <span class="out-val">2 years</span></p>
+        <p class="term-line"><span class="out-key">languages</span> <span class="accent">C++</span>, <span class="accent">Rust</span></p>
+        <p class="term-line"><span class="prompt">➜</span> <span class="path">~</span> <span class="cursor"></span></p>
+      </div>
+    </div>
+    <p class="tagline">
+      I write systems software close to the hardware — C++ for the years of tooling
+      and control, Rust for the guarantees the compiler gives me back.
+    </p>
+  </div>
+</header>
+
+<section id="stack" aria-labelledby="stack-heading">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag mono">// 01</span>
+      <h2 id="stack-heading">stack.dump()</h2>
+    </div>
+    <div class="stack">
+      <div class="frame">
+        <span class="addr">0x0001</span>
+        <span>
+          <span class="reg-name">C++</span>
+          <span class="reg-desc">Primary language — performance-critical & systems work</span>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:90%"></span></span>
+      </div>
+      <div class="frame">
+        <span class="addr">0x0002</span>
+        <span>
+          <span class="reg-name">Rust</span>
+          <span class="reg-desc">Primary language — safety without giving up control</span>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:88%"></span></span>
+      </div>
+      <div class="frame">
+        <span class="addr">0x0003</span>
+        <span>
+          <span class="reg-name">Git</span>
+          <span class="reg-desc">Version control, day to day</span>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:75%"></span></span>
+      </div>
+      <div class="frame">
+        <span class="addr">0x0004</span>
+        <span>
+          <span class="reg-name">Linux</span>
+          <span class="reg-desc">Primary development environment</span>
+        </span>
+        <span class="bar-track"><span class="bar-fill" style="width:70%"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" aria-labelledby="about-heading">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag mono">// 02</span>
+      <h2 id="about-heading">about</h2>
+    </div>
+    <dl class="about-grid">
+      <dt>base</dt><dd>France</dd>
+      <dt>experience</dt><dd>2 years</dd>
+      <dt>focus</dt><dd>C++ &amp; Rust</dd>
+      <dt>status</dt><dd>open to interesting problems</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="projects" aria-labelledby="projects-heading">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag mono">// 03</span>
+      <h2 id="projects-heading">projects</h2>
+    </div>
+    <div class="projects">
+      <div class="card placeholder">// add your first repo here</div>
+      <div class="card placeholder">// add your second repo here</div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag mono">// 04</span>
+      <h2>contact</h2>
+    </div>
+    <div class="contact-row">
+      <a href="https://github.com/zozkide" target="_blank" rel="noopener">github.com/zozkide</a>
+    </div>
+    <p class="foot-note">built with C++, Rust, and a healthy distrust of garbage collectors.</p>
+  </div>
+</footer>
+
+</body>
+</html>
